@@ -83,6 +83,16 @@ export const ROOMS = [
     story: "The last frequency waits for someone who understood the station.", special: { item: "Master Module", why: "The harmonic lock needs the Master Module seated. Select it." },
     clue: "Four chains answer in order: 2nd, 3rd, 1st lamp." },
 ];
+// Each chain yields one component of the final Vault sequence: the weighted
+// digit sum (d1 + 2*d2 + 3*d3) of its three room codes, mod 4 (lamp 0-3).
+// The Vault answer is computed from the four chains, never stored static.
+export function chainComponent(chain) {
+  return ROOMS.filter(r => r.chain === chain)
+    .reduce((sum, r) => sum + (+r.code[0]) + 2 * (+r.code[1]) + 3 * (+r.code[2]), 0) % 4;
+}
+export function finalSequence() {
+  return [0, 1, 2, 3].map(chainComponent);
+}
 export const TOTAL_PUZZLES = ROOMS.length * 5;
 export const TOTAL_LOCKS = ROOMS.length * 2;
 export const TOTAL_OBJECTS = ROOMS.length * 3;

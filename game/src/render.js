@@ -1,7 +1,7 @@
 // render.js — painted canvas scene: one room in a single frame, locks,
 // clue chart in plain sight, mechanism panel and inventory strip.
 import { W, H, SCENE, PANEL, PROP_X, PROP_Y, PROP_W, PROP_H, DOOR } from "./config.js";
-import { ROOMS, CHAINS, SYMBOL_GLYPHS, TOTAL_PUZZLES } from "./rooms.js";
+import { ROOMS, CHAINS, SYMBOL_GLYPHS, TOTAL_PUZZLES, chainComponent, finalSequence } from "./rooms.js";
 
 export function rr(c, x, y, w, h, r) {
   c.beginPath();
@@ -232,7 +232,9 @@ export function drawGame(c, st, buttons) {
   c.strokeStyle = "#7a6a45"; c.lineWidth = 3; rr(c, 52, 112, 196, 128, 6); c.stroke();
   text(c, "STATION PLAQUE", 150, 128, 14, "#5a4326", "center");
   stars(c, 62, 140, 176, 84, st.room + 11);
-  const clueGlyph = room.lock === "symbol"
+  const clueGlyph = st.room === 11
+    ? finalSequence().map(d => d + 1).join(" - ")
+    : room.lock === "symbol"
     ? room.code.split("").map(d => SYMBOL_GLYPHS[+d % 4]).join("  ")
     : room.lock === "sequence"
       ? room.code.split("").map(d => ["\u25CF", "\u25CF", "\u25CF", "\u25CF"][+d]).join(" ") + "  " + room.code.split("").map(d => +d + 1).join("-")
@@ -287,7 +289,11 @@ function drawPanel(c, st, buttons, room) {
   };
   lockLine(PANEL.y + 62, `1. ${room.lock.toUpperCase()} lock`, mech);
   lockLine(PANEL.y + 94, `2. Door lock (${room.items[0]})`, door);
-  text(c, `Chain: ${CHAINS[room.chain]}`, px, PANEL.y + 120, 16, "#9fb4c8", "left", "400");
+  const comp = [0, 1, 2, 3].map(ch => {
+    const done = ROOMS.every((r, i) => i === ROOMS.length - 1 || r.chain !== ch || st.doorSolved[i]);
+    return done ? String(chainComponent(ch) + 1) : "?";
+  }).join(" · ");
+  text(c, `Chain: ${CHAINS[room.chain]}   Vault lamps: ${comp}`, px, PANEL.y + 120, 15, "#9fb4c8", "left", "400");
 
   // mechanism UI
   const my = PANEL.y + 162;
@@ -332,8 +338,8 @@ function drawPanel(c, st, buttons, room) {
       buttons.push({ id: "sym" + i, x: bx, y: by, w: 72, h: 84 });
     });
   } else {
-    text(c, "SEQUENCE LAMPS — tap in clue order", PANEL.x + PANEL.w / 2, my + 2, 19, room.accent, "center");
-    text(c, "Progress: " + "\u25CF ".repeat(st.seqProgress) + "\u25CB ".repeat(3 - st.seqProgress), PANEL.x + PANEL.w / 2, my + 34, 20, "#cfe0ee", "center");
+    text(c, st.room === 11 ? "VAULT LAMPS — one per finished chain" : "SEQUENCE LAMPS — tap in clue order", PANEL.x + PANEL.w / 2, my + 2, 18, room.accent, "center");
+    text(c, "Progress: " + "\u25CF ".repeat(st.seqProgress) + "\u25CB ".repeat((st.room === 11 ? 4 : 3) - st.seqProgress), PANEL.x + PANEL.w / 2, my + 34, 20, "#cfe0ee", "center");
     ["#ff6b6b", "#ffd93d", "#6bcbff", "#95e06c"].forEach((col, i) => {
       const cx = PANEL.x + 66 + i * 84, cy = my + 104;
       const glow = c.createRadialGradient(cx, cy, 4, cx, cy, 46);

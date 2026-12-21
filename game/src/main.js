@@ -1,7 +1,7 @@
 // main.js — game state, puzzle logic, input (mouse, touch, keyboard),
 // hints, timer, score, save/load, difficulty, endings, screenshot staging.
 import { W, H, DIFFICULTIES } from "./config.js";
-import { ROOMS, SYMBOLS } from "./rooms.js";
+import { ROOMS, SYMBOLS, CHAINS, chainComponent, finalSequence } from "./rooms.js";
 import { drawGame, drawTitle, drawEnding } from "./render.js";
 import { sfx, toggleMute } from "./audio.js";
 
@@ -75,14 +75,29 @@ function tapSymbol(i) {
     else say(`${SYMBOLS[i]} clicks into place. ${3 - st.symProgress} more.`);
   } else { st.symProgress = 0; wrong(`Wrong symbol — the lock resets. The clue names the order.`); }
 }
+function lampSequence() {
+  // The Vault has no static code: its four lamps are the four chain
+  // components, in chain order, earned by finishing each chain's rooms.
+  return st.room === ROOMS.length - 1 ? finalSequence() : room().code.split("").map(Number);
+}
+function chainComplete(chain) {
+  return ROOMS.every((r, i) => i === ROOMS.length - 1 || r.chain !== chain || st.doorSolved[i]);
+}
 function tapLamp(i) {
   if (!specialGate()) return;
-  const want = +room().code[st.seqProgress];
+  const seq = lampSequence();
+  if (st.room === ROOMS.length - 1 && ![0, 1, 2, 3].every(chainComplete)) {
+    wrong("The Vault is silent: a chain is unfinished, so its component is missing.");
+    return;
+  }
+  const want = seq[st.seqProgress];
   if (i === want) {
     st.seqProgress++; sfx.click();
-    if (st.seqProgress >= 3) solveMechanism();
-    else say(`Lamp ${i + 1} holds its light. ${3 - st.seqProgress} more.`);
-  } else { st.seqProgress = 0; wrong(`The lamps go dark and reset. The clue gives the order.`); }
+    if (st.seqProgress >= seq.length) solveMechanism();
+    else say(`Lamp ${i + 1} holds its light. ${seq.length - st.seqProgress} more.`);
+  } else { st.seqProgress = 0; wrong(st.room === ROOMS.length - 1
+    ? "The lamps go dark. Each lamp is one chain's component, in chain order."
+    : "The lamps go dark and reset. The clue gives the order."); }
 }
 function useDoor() {
   const r = room();
@@ -93,6 +108,10 @@ function useDoor() {
   st.doorSolved[st.room] = true; st.solved++; addScore(200); sfx.door();
   if (st.room === ROOMS.length - 1) { st.screen = "ending"; sfx.win(); return; }
   st.unlocked = Math.max(st.unlocked, st.room + 1);
+  if (chainComplete(r.chain)) {
+    say(`Chain complete — ${CHAINS[r.chain]} yields Vault component lamp ${chainComponent(r.chain) + 1}. Click the open door.`);
+    return;
+  }
   say(`The ${r.items[0]} turns. ${ROOMS[st.room + 1].name} waits beyond. Click the open door.`);
 }
 function advance() {
@@ -224,5 +243,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__frequency = { get state() { return st; }, ROOMS, activate, searchProp, useDoor, hint };
+window.__frequency = { get state() { return st; }, ROOMS, CHAINS, chainComponent, finalSequence, activate, searchProp, useDoor, hint };
 window.__shotReady = true;
