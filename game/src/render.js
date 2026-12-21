@@ -233,7 +233,7 @@ export function drawGame(c, st, buttons) {
   text(c, "STATION PLAQUE", 150, 128, 14, "#5a4326", "center");
   stars(c, 62, 140, 176, 84, st.room + 11);
   const clueGlyph = st.room === 11
-    ? finalSequence().map(d => d + 1).join(" - ")
+    ? "\u25CF \u25CF \u25CF \u25CF" // Vault plaque never prints the answer; lamps are deduced per chain
     : room.lock === "symbol"
     ? room.code.split("").map(d => SYMBOL_GLYPHS[+d % 4]).join("  ")
     : room.lock === "sequence"
@@ -291,9 +291,9 @@ function drawPanel(c, st, buttons, room) {
   lockLine(PANEL.y + 94, `2. Door lock (${room.items[0]})`, door);
   const comp = [0, 1, 2, 3].map(ch => {
     const done = ROOMS.every((r, i) => i === ROOMS.length - 1 || r.chain !== ch || st.doorSolved[i]);
-    return done ? String(chainComponent(ch) + 1) : "?";
-  }).join(" · ");
-  text(c, `Chain: ${CHAINS[room.chain]}   Vault lamps: ${comp}`, px, PANEL.y + 120, 15, "#9fb4c8", "left", "400");
+    return done ? "\u2713" : "\u00B7";
+  }).join(" ");
+  text(c, `Chain: ${CHAINS[room.chain]}   Chains done: ${comp}`, px, PANEL.y + 120, 15, "#9fb4c8", "left", "400");
 
   // mechanism UI
   const my = PANEL.y + 162;

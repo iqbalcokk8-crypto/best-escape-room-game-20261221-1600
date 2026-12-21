@@ -87,7 +87,7 @@ export const ROOMS = [
 // digit sum (d1 + 2*d2 + 3*d3) of its three room codes, mod 4 (lamp 0-3).
 // The Vault answer is computed from the four chains, never stored static.
 export function chainComponent(chain) {
-  return ROOMS.filter(r => r.chain === chain)
+  return ROOMS.filter((r, i) => i < ROOMS.length - 1 && r.chain === chain) // Vault never feeds its own answer
     .reduce((sum, r) => sum + (+r.code[0]) + 2 * (+r.code[1]) + 3 * (+r.code[2]), 0) % 4;
 }
 export function finalSequence() {
