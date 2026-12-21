@@ -45,20 +45,29 @@ function searchProp(i) {
   else if (i === 1) say(`Clue found — ${r.clue} (kept as the ${item})`);
   else say(`Found the ${item}. A keepsake of ${r.name}; the station remembers.`);
 }
+function specialGate() {
+  const sp = room().special;
+  if (!sp || st.selected === sp.item) return true;
+  wrong(sp.why + (st.inventory.includes(sp.item) ? "" : " (You have not found it yet — it waits in an earlier room.)"));
+  return false;
+}
 function solveMechanism() {
   if (st.mechSolved[st.room]) return;
   st.mechSolved[st.room] = true; st.solved++; addScore(150); sfx.unlock();
   say(`${room().lock.toUpperCase()} lock open. Now select the ${room().items[0]} and click the door.`);
 }
 function tryKeypad() {
+  if (!specialGate()) return;
   if (st.entry === room().code) solveMechanism();
   else { wrong(`The keypad rejects ${st.entry || "nothing"}. The clue is hidden in plain sight — search the middle prop.`); st.entry = ""; }
 }
 function tryDial() {
+  if (!specialGate()) return;
   if (st.dial.join("") === room().code) solveMechanism();
   else wrong(`The dials grind and refuse (${st.dial.join("-")}). Re-read the clue.`);
 }
 function tapSymbol(i) {
+  if (!specialGate()) return;
   const want = +room().code[st.symProgress] % 4;
   if (i === want) {
     st.symProgress++; sfx.click();
@@ -67,6 +76,7 @@ function tapSymbol(i) {
   } else { st.symProgress = 0; wrong(`Wrong symbol — the lock resets. The clue names the order.`); }
 }
 function tapLamp(i) {
+  if (!specialGate()) return;
   const want = +room().code[st.seqProgress];
   if (i === want) {
     st.seqProgress++; sfx.click();
@@ -93,11 +103,10 @@ function advance() {
 }
 function hint() {
   const r = room(); st.hints++; addScore(-DIFFICULTIES[st.difficulty].hintCost); st.hintLevel++;
-  if (!st.searched[st.room].includes(0)) say(`Hint: the ${r.props[0]} holds the tool this door wants.`);
-  else if (!st.searched[st.room].includes(1)) say(`Hint: search the ${r.props[1]} — the clue is hidden in plain sight.`);
-  else if (!st.mechSolved[st.room]) say(st.hintLevel >= 3 ? `Hint: ${r.clue}` : `Hint: the ${r.lock} lock answers to the clue from the ${r.props[1]}.`);
-  else if (!st.doorSolved[st.room]) say(`Hint: select the ${r.items[0]} in your inventory, then click the door.`);
-  else say("Hint: the way onward is open — click the door.");
+  const lvl = Math.min(3, st.hintLevel);
+  if (lvl === 1) say(`Hint 1/3: look closer at the ${r.props[1]} — this room hides its clue in plain sight.`);
+  else if (lvl === 2) say(`Hint 2/3: the ${r.props[1]} clue drives the ${r.lock} lock; the ${r.items[0]} then opens the door.${r.special ? " One object must be selected first: " + r.special.item + "." : ""}`);
+  else say(`Hint 3/3: ${r.clue} Enter that on the ${r.lock} lock, select the ${r.items[0]}, click the door.`);
   sfx.click();
 }
 function save() {
@@ -191,9 +200,9 @@ function stageShot(name) {
     st.score = 400 + idx * 390; st.time = 240 + idx * 310; st.hints = 1;
   };
   if (name === "cover") { gotoRoom(1, 3, false); st.dial = [2, 7, 0]; say("Clue found — the missing index card is filed under 2 - 7 - 1. Turn the dials."); }
-  else if (name === "signal") { gotoRoom(5, 3, false); st.dial = [8, 8, 3]; say("The waveform peaks repeat at 8 - 8 - 4. One dial still to turn."); }
+  else if (name === "greenhouse") { gotoRoom(2, 3, false); st.symProgress = 1; st.selected = "Glass Prism"; say("Through the Glass Prism the blooms order themselves: MOON, SUN, STAR."); }
   else if (name === "observatory") { gotoRoom(8, 3, true); say("DIAL lock open. Select the Spectral Lens and click the door."); }
-  else if (name === "vault") { gotoRoom(11, 3, false); st.seqProgress = 2; say("Four chains answer in order: 2nd, 3rd, 1st lamp. One lamp remains."); }
+  else if (name === "vault") { gotoRoom(11, 3, true); st.doorSolved[11] = true; st.solved = 60; st.score = 6140; say("ENDING — FULL TRANSMISSION. All 60 puzzles solved, 24 locks open, the valley hears the signal."); }
   else if (name === "ending") { gotoRoom(11, 3, true); st.doorSolved[11] = true; st.solved = 60; st.screen = "ending"; }
   else { st.screen = "title"; }
   window.__shotReady = true;

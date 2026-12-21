@@ -124,11 +124,75 @@ function drawProp(c, kind, x, y, w, h, accent, searched) {
   c.restore();
 }
 
+// drawBackdrop — each room family gets its own architecture, so twelve
+// rooms do not read as one room recoloured: glasshouse panes, machine
+// pipes, darkroom safelight, open antenna roof, ice, dome slit.
+function drawBackdrop(c, st, room) {
+  const i = st.room;
+  if (i === 2) { // Greenhouse: glass panes + hanging vines
+    c.strokeStyle = "rgba(190,240,210,0.35)"; c.lineWidth = 3;
+    for (let x = 60; x < 840; x += 104) { c.beginPath(); c.moveTo(x, 76); c.lineTo(x + 60, 470); c.stroke(); }
+    for (let y = 120; y < 470; y += 88) { c.beginPath(); c.moveTo(24, y); c.lineTo(856, y - 30); c.stroke(); }
+    for (let v = 0; v < 7; v++) {
+      c.strokeStyle = "#2e7d46"; c.lineWidth = 4; c.beginPath();
+      c.moveTo(90 + v * 118, 76); c.quadraticCurveTo(70 + v * 118, 190, 104 + v * 118, 268); c.stroke();
+      c.fillStyle = "#46b06a"; c.beginPath(); c.arc(104 + v * 118, 272, 11, 0, 7); c.fill();
+    }
+  } else if (i === 3 || i === 9) { // Machine Room / Clock Tower: pipes + big gears
+    c.strokeStyle = "#7a5a34"; c.lineWidth = 22;
+    c.beginPath(); c.moveTo(24, 150); c.lineTo(856, 150); c.stroke();
+    c.beginPath(); c.moveTo(700, 76); c.lineTo(700, 330); c.stroke();
+    c.strokeStyle = "#9a743f"; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(24, 150); c.lineTo(856, 150); c.stroke();
+    for (const [gx, gy, gr] of [[150, 240, 62], [262, 196, 42], [640, 250, 54]]) {
+      c.fillStyle = "rgba(138,109,47,0.55)"; c.beginPath(); c.arc(gx, gy, gr, 0, 7); c.fill();
+      c.fillStyle = room.wall; c.beginPath(); c.arc(gx, gy, gr * 0.45, 0, 7); c.fill();
+    }
+  } else if (i === 4) { // Darkroom: red safelight + hanging photographs
+    const rg = c.createRadialGradient(440, 130, 10, 440, 130, 420);
+    rg.addColorStop(0, "rgba(255,70,60,0.4)"); rg.addColorStop(1, "rgba(255,70,60,0)");
+    c.fillStyle = rg; c.fillRect(SCENE.x, SCENE.y, SCENE.w, SCENE.h);
+    c.strokeStyle = "rgba(240,230,210,0.6)"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(60, 250); c.lineTo(820, 226); c.stroke();
+    for (let f = 0; f < 6; f++) {
+      c.fillStyle = f % 2 ? "#d8cbb2" : "#8f86a8";
+      c.save(); c.translate(110 + f * 128, 246 - f * 4); c.rotate((f % 3 - 1) * 0.05);
+      c.fillRect(-34, 0, 68, 54); c.fillStyle = "#241a30"; c.fillRect(-26, 8, 52, 34); c.restore();
+    }
+  } else if (i === 10) { // Antenna Roof: open sky, horizon, guy-wires
+    const sky = c.createLinearGradient(0, 76, 0, 470);
+    sky.addColorStop(0, "#0a1a38"); sky.addColorStop(0.75, "#274a6b"); sky.addColorStop(1, "#c96f3b");
+    c.fillStyle = sky; c.fillRect(SCENE.x, SCENE.y, SCENE.w, 394);
+    stars(c, 40, 90, 800, 240, 31);
+    c.fillStyle = "#16283c";
+    c.beginPath(); c.moveTo(24, 470); c.lineTo(240, 372); c.lineTo(470, 446); c.lineTo(660, 384); c.lineTo(856, 452); c.lineTo(856, 470); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(255,233,184,0.5)"; c.lineWidth = 2;
+    for (const gx of [120, 760]) { c.beginPath(); c.moveTo(440, 120); c.lineTo(gx, 470); c.stroke(); }
+  } else if (i === 7) { // Ice Cellar: icicles + frost
+    c.fillStyle = "rgba(190,230,250,0.85)";
+    for (let k = 0; k < 14; k++) {
+      const x = 50 + k * 58, len = 42 + (k % 4) * 26;
+      c.beginPath(); c.moveTo(x, 76); c.lineTo(x + 16, 76); c.lineTo(x + 8, 76 + len); c.closePath(); c.fill();
+    }
+  } else if (i === 8) { // Observatory: dome slit with beam
+    c.strokeStyle = "rgba(242,212,146,0.5)"; c.lineWidth = 5;
+    c.beginPath(); c.arc(440, 470, 380, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+    c.fillStyle = "rgba(255,240,190,0.13)";
+    c.beginPath(); c.moveTo(470, 96); c.lineTo(540, 96); c.lineTo(700, 470); c.lineTo(520, 470); c.closePath(); c.fill();
+  } else if (i === 5 || i === 11) { // Signal Lab / Vault: waveform wall
+    c.strokeStyle = "rgba(87,199,212,0.4)"; c.lineWidth = 3; c.beginPath();
+    for (let x = 0; x <= 832; x += 8) {
+      const y = 250 + Math.sin(x * 0.045) * 52 * Math.sin(x * 0.006);
+      x ? c.lineTo(24 + x, y) : c.moveTo(24 + x, y);
+    } c.stroke();
+  }
+}
+
 export function drawGame(c, st, buttons) {
   const room = ROOMS[st.room];
   c.fillStyle = "#0a0e1a"; c.fillRect(0, 0, W, H);
   // HUD
-  text(c, "THE LAST FREQUENCY", 24, 30, 27, "#f4e8c8");
+  text(c, "THE OBSERVATORY BELOW", 24, 30, 27, "#f4e8c8");
   text(c, "12 rooms \u00B7 60 puzzles \u00B7 24 locks \u00B7 36 objects \u00B7 3 endings", 24, 57, 16, "#9fb4c8", "left", "400");
   const mm = String(Math.floor(st.time / 60)).padStart(2, "0"), ss = String(Math.floor(st.time % 60)).padStart(2, "0");
   text(c, `${room.name.toUpperCase()}  ${st.room + 1}/12`, 640, 30, 22, room.accent, "center");
@@ -162,16 +226,18 @@ export function drawGame(c, st, buttons) {
   c.fillStyle = lg; c.fillRect(SCENE.x, SCENE.y, SCENE.w, SCENE.h);
   c.strokeStyle = "#111"; c.lineWidth = 4; c.beginPath(); c.moveTo(440, 76); c.lineTo(440, 128); c.stroke();
   c.fillStyle = "#ffcf6b"; c.beginPath(); c.arc(440, 140, 15, 0, 7); c.fill();
-  // clue chart in plain sight (wall, left)
+  drawBackdrop(c, st, room);
+  // clue plaque in plain sight (wall, left) — digits among star markings
   c.fillStyle = "#e8dcc0"; rr(c, 52, 112, 196, 128, 6); c.fill();
   c.strokeStyle = "#7a6a45"; c.lineWidth = 3; rr(c, 52, 112, 196, 128, 6); c.stroke();
-  text(c, "CLUE IN PLAIN SIGHT", 150, 132, 15, "#5a4326", "center");
+  text(c, "STATION PLAQUE", 150, 128, 14, "#5a4326", "center");
+  stars(c, 62, 140, 176, 84, st.room + 11);
   const clueGlyph = room.lock === "symbol"
     ? room.code.split("").map(d => SYMBOL_GLYPHS[+d % 4]).join("  ")
     : room.lock === "sequence"
       ? room.code.split("").map(d => ["\u25CF", "\u25CF", "\u25CF", "\u25CF"][+d]).join(" ") + "  " + room.code.split("").map(d => +d + 1).join("-")
       : room.code.split("").join(" - ");
-  text(c, clueGlyph, 150, 172, 34, "#8a2e2e", "center");
+  text(c, st.searched[st.room].includes(1) ? clueGlyph : "? - ? - ?", 150, 176, 30, "#8a2e2e", "center");
   text(c, CHAINS[room.chain], 150, 214, 16, "#5a4326", "center", "400");
   // story plaque
   c.fillStyle = "rgba(8,10,18,0.72)"; rr(c, 556, 112, 272, 86, 10); c.fill();
@@ -228,7 +294,7 @@ function drawPanel(c, st, buttons, room) {
   c.fillStyle = "#0d1420"; rr(c, px - 6, my - 24, PANEL.w - 28, 216, 12); c.fill();
   if (mech) {
     text(c, "\u2713 MECHANISM OPEN", PANEL.x + PANEL.w / 2, my + 60, 26, "#aef0b2", "center");
-    wrap(c, "Now use the " + room.items[0] + " on the door lock.", px + 12, my + 104, PANEL.w - 64, 17, "#cfe0ee");
+    wrap(c, st.doorSolved[st.room] ? "Both locks open. The way onward is yours." : "Now use the " + room.items[0] + " on the door lock.", px + 12, my + 104, PANEL.w - 64, 17, "#cfe0ee");
   } else if (room.lock === "keypad") {
     text(c, "KEYPAD", PANEL.x + PANEL.w / 2, my + 2, 20, room.accent, "center");
     c.fillStyle = "#071018"; rr(c, PANEL.x + 92, my + 18, 200, 36, 8); c.fill();
@@ -295,25 +361,24 @@ function drawPanel(c, st, buttons, room) {
 function drawInventory(c, st, buttons) {
   c.fillStyle = "#101827"; rr(c, 24, 600, 1232, 104, 14); c.fill();
   c.strokeStyle = "#33465e"; c.lineWidth = 2; rr(c, 24, 600, 1232, 104, 14); c.stroke();
-  text(c, `INVENTORY  ${st.inventory.length}/36`, 44, 626, 19, "#f4e8c8");
-  text(c, st.selected ? "Selected: " + st.selected : "Click an object to select it \u00B7 search props to find more", 330, 626, 16, "#9fb4c8", "left", "400");
-  const show = st.inventory.slice(-11);
-  show.forEach((item, i) => {
-    const bx = 44 + i * 110, by = 644;
+  text(c, `INVENTORY  ${st.inventory.length}/36`, 44, 620, 18, "#f4e8c8");
+  text(c, st.selected ? "Selected: " + st.selected + "  (every object stays selectable)" : "Click an object to select it", 330, 620, 15, "#9fb4c8", "left", "400");
+  // All 36 objects in two rows of 18, so cross-room tools never scroll away.
+  st.inventory.forEach((item, i) => {
+    const bx = 44 + (i % 18) * 66, by = 634 + Math.floor(i / 18) * 34;
     c.fillStyle = st.selected === item ? "#6b5322" : "#1d2a3f";
-    rr(c, bx, by, 102, 48, 10); c.fill();
+    rr(c, bx, by, 62, 30, 8); c.fill();
     c.strokeStyle = st.selected === item ? "#ffe28a" : "#3a4f6b"; c.lineWidth = 2;
-    rr(c, bx, by, 102, 48, 10); c.stroke();
-    // Icon by object kind, so the inventory reads at a glance in screenshots.
+    rr(c, bx, by, 62, 30, 8); c.stroke();
     const icon = /Key|Card|Winder|Pick|Lens|Pin|Wrench|Module/.test(item) ? "\uD83D\uDD11"
       : /Chart|Note|Letter|Sketch|Slip|Recording/.test(item) ? "\uD83D\uDCDC"
       : /Lamp|Prism|Mirror|Filter/.test(item) ? "\u2728" : "\u25C6";
-    text(c, icon, bx + 51, by + 15, 17, "#ffe9b8", "center");
-    const label = item.length > 15 ? item.slice(0, 14) + "\u2026" : item;
-    text(c, label, bx + 51, by + 36, 13, "#e8eef5", "center");
-    buttons.push({ id: "inv:" + item, x: bx, y: by, w: 102, h: 48 });
+    text(c, icon, bx + 12, by + 16, 13, "#ffe9b8", "center");
+    const label = item.split(" ").map(w => w[0]).join("") + " " + item.split(" ").slice(-1)[0].slice(0, 6);
+    text(c, label, bx + 38, by + 16, 10, "#e8eef5", "center");
+    buttons.push({ id: "inv:" + item, x: bx, y: by, w: 62, h: 30 });
   });
-  if (!show.length) text(c, "(empty — search the glowing props)", 44, 668, 17, "#7d92a8", "left", "400");
+  if (!st.inventory.length) text(c, "(empty — search the three props)", 44, 660, 17, "#7d92a8", "left", "400");
 }
 
 export function drawTitle(c, st, buttons, hasSave) {
@@ -331,7 +396,7 @@ export function drawTitle(c, st, buttons, hasSave) {
   c.save(); c.translate(640, 400); c.rotate(-0.6); c.fillRect(-18, -190, 36, 200); c.restore();
   c.fillStyle = "#ffcf6b";
   for (const [wx, wy] of [[530, 500], [610, 540], [700, 500], [640, 470]]) c.fillRect(wx, wy, 26, 34);
-  text(c, "THE LAST FREQUENCY", 640, 128, 64, "#f4e8c8", "center");
+  text(c, "THE OBSERVATORY BELOW", 640, 128, 64, "#f4e8c8", "center");
   text(c, "12 rooms \u00B7 60 puzzles \u00B7 24 locks \u00B7 36 objects \u00B7 4 chains \u00B7 3 endings", 640, 182, 24, "#ffcf6b", "center");
   wrap(c, "An abandoned mountain observatory. A signal that should not exist. Search every room, read the clue hidden in plain sight, open keypad, dial, symbol and sequence locks, and carry each tool to its door.", 340, 226, 600, 19, "#cfe0ee", 26);
   const diffs = [["story", "STORY — gentle hints"], ["normal", "NORMAL — scored"], ["expert", "EXPERT — 45:00 countdown"]];
@@ -373,7 +438,7 @@ export function drawEnding(c, st, buttons) {
       buttons.push({ id: "end:" + id, x: 340, y: by, w: 600, h: 86 });
     });
   } else {
-    const titles = { transmit: "ENDING 1/3 — FULL TRANSMISSION", leave: "ENDING 2/3 — PARTIAL SIGNAL", keep: "ENDING 3/3 — THE LAST FREQUENCY" };
+    const titles = { transmit: "ENDING 1/3 — FULL TRANSMISSION", leave: "ENDING 2/3 — PARTIAL SIGNAL", keep: "ENDING 3/3 — THE OBSERVATORY BELOW" };
     const bodies = {
       transmit: "Every radio in the valley wakes at once. By dawn, the mountain is famous and the signal, understood at last, finally stops.",
       leave: "You reach the treeline as snow covers your tracks. Some nights, a frequency you almost know hums behind the weather.",
