@@ -12,7 +12,7 @@ THE OBSERVATORY BELOW — 12 rooms, 60 puzzles, 24 locks, 36 objects, 4 puzzle c
 node serve.ts
 ```
 
-Then open http://localhost:8080 — click BEGIN THE ESCAPE, search the props, read the clue chart, work the lock panel, select the room's tool in the inventory, and click the door. The station map revisits unlocked rooms.
+Then open http://localhost:8080 — click BEGIN THE ESCAPE, search the props, read the station plaque, work the lock panel, select the room's tool in the inventory, and click the door. The station map revisits unlocked rooms.
 
 ---
 
