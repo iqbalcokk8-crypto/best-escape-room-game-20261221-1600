@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/iqbalcokk8-crypto/best-escape-room-game-20261221-1600/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 [![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/iqbalcokk8-crypto/best-escape-room-game-20261221-1600/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 
-THE LAST FREQUENCY — 12 rooms, 60 puzzles, 24 locks, 36 objects, 4 puzzle chains, 3 endings: an abandoned mountain observatory escape room. Search three props in every room (a tool, a clue hidden in plain sight, a keepsake), open keypad, rotating-dial, symbol and sequence-lamp locks, carry each tool to its door lock, and decide what to do with the final recording. Hints, timer, score, save/continue, Story/Normal/Expert difficulties, synthesized sound, mouse, touch and keyboard (Tab + Enter, digits, H hint, S save, M mute).
+THE OBSERVATORY BELOW — 12 rooms, 60 puzzles, 24 locks, 36 objects, 4 puzzle chains, 3 endings: an abandoned mountain observatory escape room. Search three props in every room (a tool, a clue hidden in plain sight, a keepsake), open keypad, rotating-dial, symbol and sequence-lamp locks, carry each tool to its door lock, and decide what to do with the final recording. Hints, timer, score, save/continue, Story/Normal/Expert difficulties, synthesized sound, mouse, touch and keyboard (Tab + Enter, digits, H hint, S save, M mute).
 
 ## Run it
 

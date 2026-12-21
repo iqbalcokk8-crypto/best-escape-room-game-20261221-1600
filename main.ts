@@ -1,4 +1,4 @@
-// THE LAST FREQUENCY — hand-in program for make.fun.
+// THE OBSERVATORY BELOW — hand-in program for make.fun.
 // Copies game/ and screenshots/ beside this file into the output folder
 // and writes dossier.json with the kit's buildDossier, byte for byte as
 // the gate rebuilds it. MAKEFUN_OUTPUT_DIR overrides /output locally:
@@ -58,7 +58,7 @@ if (problems.length > 0) {
       game_path_max_bytes: 1000,
     });
     writeFileSync(join(out, "dossier.json"), dossier);
-    console.log("THE LAST FREQUENCY: dossier written to " + join(out, "dossier.json"));
+    console.log("THE OBSERVATORY BELOW: dossier written to " + join(out, "dossier.json"));
   } catch (err) {
     if (err instanceof DossierError) {
       console.error("main.ts: no dossier.json written: " + err.message);

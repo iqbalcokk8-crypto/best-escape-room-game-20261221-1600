@@ -20,4 +20,4 @@ createServer((req, res) => {
     res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream" });
     createReadStream(file).pipe(res);
   } catch { res.writeHead(404).end("not found"); }
-}).listen(8080, () => console.log("THE LAST FREQUENCY at http://localhost:8080"));
+}).listen(8080, () => console.log("THE OBSERVATORY BELOW at http://localhost:8080"));
