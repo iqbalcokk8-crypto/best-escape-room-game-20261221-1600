@@ -1,0 +1,6 @@
+[
+  { "name": "1-archive.jpg", "query": "?shot=cover" },
+  { "name": "2-signal.jpg", "query": "?shot=signal" },
+  { "name": "3-observatory.jpg", "query": "?shot=observatory" },
+  { "name": "4-vault.jpg", "query": "?shot=vault" }
+]
